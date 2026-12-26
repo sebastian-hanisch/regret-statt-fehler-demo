@@ -32,7 +32,7 @@ class World:
     sigma: float = C.SIGMA
 
     def mu(self, X: np.ndarray) -> np.ndarray:
-        """Bedingter Mittelwert des Rohwerts Y (vor der Stutzung bei 0)."""
+        """Bedingter Mittelwert des Rohwerts Y (vor der Zensierung bei 0)."""
         return self.mu0 + self.slope * (np.asarray(X) @ np.array(self.beta))
 
 

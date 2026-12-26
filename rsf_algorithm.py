@@ -88,7 +88,7 @@ def cell_optimum(demands, b: float, h: float, tol: float = C.TIE_TOL) -> CellOpt
 # --- Welt: Normalverteilung ------------------------------------------------------------------------------------------------------------------------
 
 def cost_normal(q, mu, sigma, b: float, h: float):
-    """Erwartete Kosten der Menge q bei Y ~ N(mu, sigma^2) ohne Stutzung: sigma * ((b + h) * phi(d) + d * ((b + h) * Phi(d) - b)), d = (q - mu) / sigma."""
+    """Erwartete Kosten der Menge q bei Y ~ N(mu, sigma^2) ohne Zensierung: sigma * ((b + h) * phi(d) + d * ((b + h) * Phi(d) - b)), d = (q - mu) / sigma."""
     q, mu, sigma = np.broadcast_arrays(np.asarray(q, dtype=float), np.asarray(mu, dtype=float), np.asarray(sigma, dtype=float))
     d = (q - mu) / sigma
     short = sigma * (pdf(d) - d * ndtr(-d))        # E (Y - q)+
@@ -112,7 +112,7 @@ def cost_truncated(q, mu, sigma, b: float, h: float):
 
 
 def true_quantile(mu, sigma, tau: float):
-    """Wahres tau-Quantil von D = max(0, Y): max(0, mu + sigma * z_tau) (Stutzung ist monoton)."""
+    """Wahres tau-Quantil von D = max(0, Y): max(0, mu + sigma * z_tau) (Zensierung ist monoton)."""
     if not 0.0 < tau < 1.0:
         raise ValueError("tau liegt zwischen 0 und 1")
     return np.maximum(0.0, np.asarray(mu, dtype=float) + np.asarray(sigma, dtype=float) * float(ndtri(tau)))
@@ -123,7 +123,7 @@ def z_tau(tau: float) -> float:
 
 
 def mean_order_excess_closed_form(tau: float) -> float:
-    """Mehrkosten in % für das exakte Mittel als Bestellmenge bei Normalverteilung ohne Stutzung: exp(z^2 / 2) - 1, z = z_tau.
+    """Mehrkosten in % für das exakte Mittel als Bestellmenge bei Normalverteilung ohne Zensierung: exp(z^2 / 2) - 1, z = z_tau.
 
     Herleitung: cost(mu) = sigma (b + h) phi(0), cost(mu + z sigma) = sigma (b + h) phi(z), denn (b + h) Phi(z) - b = 0."""
     return 100.0 * (float(np.exp(0.5 * z_tau(tau) ** 2)) - 1.0)
@@ -217,7 +217,7 @@ def band(values) -> tuple:
 # --- Experiment 3: Verschiebung der Prognose -------------------------------------------------------------------------------------------------------
 
 def shift_curves(tau: float, s_grid, sigma: float = 1.0):
-    """Prognose = wahres Mittel + s * sigma, Verteilung N(mu, sigma^2) ohne Stutzung. Liefert (Quadratfehler(s), Kosten(s)) mit
+    """Prognose = wahres Mittel + s * sigma, Verteilung N(mu, sigma^2) ohne Zensierung. Liefert (Quadratfehler(s), Kosten(s)) mit
     b = tau, h = 1 - tau. Quadratfehler gegen die Nachfrage: sigma^2 (1 + s^2) (Rest plus Verschiebung zum Quadrat)."""
     s = np.asarray(s_grid, dtype=float)
     mse = sigma**2 * (1.0 + s**2)

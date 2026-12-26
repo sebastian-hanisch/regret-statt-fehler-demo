@@ -18,7 +18,7 @@ Eine Prognose wird meist danach bewertet, wie nah sie an der Wahrheit liegt (Qua
 - **Zelle (Experiment 1):** feste Nachfragen, jede gleich wahrscheinlich: das **Handbeispiel** 2, 4, 6, 8, 10 und eine **schiefe Zelle** 3, 4, 4, 5, 6, 24.
 - **Welt (Experimente 2 bis 4):** D = max(0, 60 + 10 · β′x + 8 · z), x standardnormal mit p ∈ {3, 10} Merkmalen, β gleichverteilt in [−1, 1]^p und auf Länge 1 normiert, z ~ N(0, 1). Das lineare Modell ist richtig spezifiziert, die Streuung konstant. Dieselbe Welt wie die Vormessung `eo_v2_news.py` (Welt „linear“).
 - **Regeln:** *Mittel bestellen* (q = Prognose ŷ des Kleinste-Quadrate-Modells) und *KQ plus Normalquantil* (q = ŷ + z_τ · σ̂, σ̂ die gepoolte Reststreuung mit n − p − 1 Freiheitsgraden). Bestellmengen sind nicht negativ (q wird bei 0 abgeschnitten); das betrifft in den Läufen dieser README 20 von 14,4 Millionen Testmengen (6 Zellen (p, n) mit je 30 Seeds, 20 000 Testpunkten und vier Mengen: Prognose sowie Quantilregel bei drei τ), die kleinste ist −13,3.
-- **Kosten der Entscheidung** werden je Testpunkt **exakt** aus der Normalverteilung gerechnet (geschlossene Form mit Stutzung bei 0), nicht an gezogenen Nachfragen; 20 000 Testpunkte je Seed. Das Orakel (wahre Quantilregel) bestellt max(0, μ(x) + 8 · z_τ).
+- **Kosten der Entscheidung** werden je Testpunkt **exakt** aus der Normalverteilung gerechnet (geschlossene Form mit Zensierung bei 0), nicht an gezogenen Nachfragen; 20 000 Testpunkte je Seed. Das Orakel (wahre Quantilregel) bestellt max(0, μ(x) + 8 · z_τ).
 
 Formeln und Herleitungen: Expander „📐 Mathematische Formulierung“ in der App.
 
@@ -28,7 +28,7 @@ Vier Experimente in der App:
 
 1. **Eine Zelle von Hand:** Kostenkurve über der Menge; Mittel, τ-Quantil und beste Menge (Strecke) markiert. Voreinstellung ist das Handbeispiel.
 2. **Perfektes Modell, teure Entscheidung (Kernfrage):** Balken „Mittel bestellen“ gegen „KQ plus Normalquantil“, Median und Minimum bis Maximum über **30 feste Seeds** (0 bis 29), für das τ aus b und h sowie die Referenzwerte 0,5 / 0,8 / 0,95; p und n wählbar. Dazu eine Einzelinstanz mit Zufalls-Seed und das „wahre Mittel bestellen“ (ohne Schätzfehler). Die Rechnung läuft live (je Zelle (p, n) einige Sekunden, danach zwischengespeichert).
-3. **Prognosefehler gegen Regret:** Die Prognose wird um s Reststreuungen vom wahren Mittel verschoben; Quadratfehler (Minimum bei s = 0) und Kosten (Minimum bei s = z_τ) nebeneinander. Geschlossen für die Normalverteilung ohne Stutzung.
+3. **Prognosefehler gegen Regret:** Die Prognose wird um s Reststreuungen vom wahren Mittel verschoben; Quadratfehler (Minimum bei s = 0) und Kosten (Minimum bei s = z_τ) nebeneinander. Geschlossen für die Normalverteilung ohne Zensierung.
 4. **Lernkurve:** Mehrkosten über n = 30 / 100 / 1000 für beide Regeln, mit der Untergrenze des Mittels als Satz im Verdikt.
 
 Der Zufall kommt aus einem ganzzahligen SplitMix64-Strom (Zustand und Ausgabe nur aus Seed und Position, auf jeder Plattform gleich); `numpy.random` und Python-`hash()` kommen nicht vor.
@@ -41,13 +41,13 @@ Alle Zahlen dieser Tabelle werden in `tests/test_claims.py` als Bänder und Tole
 |---|---|
 | Handbeispiel (b = 4, h = 1, Nachfragen 2, 4, 6, 8, 10) | Das Mittel 6 kostet 6,00; die Mengen 8 bis 10 kosten je 4,00 (F(8) = 0,8 = τ, jede Menge von 8 bis 10 ist optimal); **die Mitte kostet 50,0 % mehr**. Mit b = 19: Mittel 24,00, beste Menge 10 mit 4,00, **500,0 % mehr**. |
 | Schiefe Zelle (3, 4, 4, 5, 6, 24; b = h = 1) | Mittel 7,67 kostet 5,44, die beste Menge (4 bis 5) kostet 4,00: **36,1 % mehr**, obwohl die Kosten symmetrisch sind (das Mittel ist hier nicht der Median). |
-| Das exakte Mittel als Menge (Normalverteilung ohne Stutzung) | Mehrkosten exakt **e^(z²/2) − 1**: 0 / 42,5 / 286,8 % bei τ = 0,5 / 0,8 / 0,95; unabhängig von μ, σ und, bei festem τ, von b und h. In der Welt dieser Demo liegt das wahre Mittel in allen 18 Zellen (p, n, τ) und in jedem der 30 Seeds auf dieser Formel (Abweichung höchstens 0,01 Punkte). |
+| Das exakte Mittel als Menge (Normalverteilung ohne Zensierung) | Mehrkosten exakt **e^(z²/2) − 1**: 0 / 42,5 / 286,8 % bei τ = 0,5 / 0,8 / 0,95; unabhängig von μ, σ und, bei festem τ, von b und h. In der Welt dieser Demo liegt das wahre Mittel in allen 18 Zellen (p, n, τ) und in jedem der 30 Seeds auf dieser Formel (Abweichung höchstens 0,01 Punkte). |
 | Mittel bestellen, p = 3, n = 1000 | 0,1 [0,0; 0,5] / **42,5** [36,7; 47,5] / **286,7** [262,7; 306,6] % bei τ = 0,5 / 0,8 / 0,95 |
 | KQ plus Normalquantil, p = 3, n = 1000 | 0,1 [0,0; 0,5] / 0,1 [0,0; 0,6] / 0,2 [0,0; 0,8] % |
 | Dasselbe bei p = 10, n = 1000 | Mittel bestellen 0,5 [0,3; 1,3] / 42,9 [36,8; 48,2] / 287,5 [263,0; 308,0] %; KQ plus Normalquantil 0,5 / 0,5 / 0,6 % (Maximum 1,3) |
 | Datenmenge, p = 3, τ = 0,8 | Mittel bestellen n = 30 / 100 / 1000: 50,2 / 47,3 / 42,5 %; KQ plus Normalquantil: 6,4 / 2,3 / 0,1 %. Bei τ = 0,95: Mittel 312,9 / 301,6 / 286,7 %, Quantilregel 10,0 / 3,0 / 0,2 %. |
 | Wenig Daten, viele Merkmale (p = 10, n = 30) | KQ plus Normalquantil 21,2 / 29,0 / 38,2 % bei τ = 0,5 / 0,8 / 0,95, Mittel bestellen 21,2 / 78,9 / 390,8 %; Maximum der Bänder bei τ = 0,95: 100,7 % (Quantilregel) und 559,4 % (Mittel). |
-| Verschiebung der Prognose (Experiment 3, Normalverteilung ohne Stutzung) | Quadratfehler σ² (1 + s²), Kosten minimal bei s = z_τ (0,84 bei τ = 0,8; 1,64 bei τ = 0,95). Die Prognose mit dem kleinsten Quadratfehler (s = 0) kostet **42,5 / 286,8 %** mehr als die beste Menge; die beste Menge hat einen um **70,8 / 270,6 %** größeren Quadratfehler. |
+| Verschiebung der Prognose (Experiment 3, Normalverteilung ohne Zensierung) | Quadratfehler σ² (1 + s²), Kosten minimal bei s = z_τ (0,84 bei τ = 0,8; 1,64 bei τ = 0,95). Die Prognose mit dem kleinsten Quadratfehler (s = 0) kostet **42,5 / 286,8 %** mehr als die beste Menge; die beste Menge hat einen um **70,8 / 270,6 %** größeren Quadratfehler. |
 
 **Zählungen** (zu den Urteilen der App und dieser README; je ein Test):
 
@@ -88,7 +88,7 @@ Zeiten stehen nirgends als feste Sekundenzahl.
 
 ## Ehrliche Grenzen
 
-- **Eine Welt:** Normalrauschen, Stutzung bei 0, lineares und **richtig spezifiziertes** Modell, konstante Streuung, p ∈ {3, 10}, n ∈ {30, 100, 1000}, eine Periode ohne Kopplung zwischen Merkmalszeilen. Keine Messung mit Echtdaten.
+- **Eine Welt:** Normalrauschen, Zensierung bei 0, lineares und **richtig spezifiziertes** Modell, konstante Streuung, p ∈ {3, 10}, n ∈ {30, 100, 1000}, eine Periode ohne Kopplung zwischen Merkmalszeilen. Keine Messung mit Echtdaten.
 - **„KQ plus Normalquantil“ ist hier die richtige Regel**, nicht die Regel schlechthin: In der Vormessung (Welt „Streuung linear“, p = 3, n = 1000, τ = 0,95, `out_eo_v2_news.txt`) kostet sie 33,7 % mehr als die wahre Quantilregel (eine Streuungsform, eine Messung); diese Welt ist nicht in der Demo nachgebaut.
 - **Die Untergrenze e^(z²/2) − 1 gilt für Normalverteilung und nur im Erwartungswert (für das exakte Mittel).** Für andere Verteilungen ist sie nicht gemessen; einzelne Seeds mit geschätzter Prognose können darunter liegen.
 - **Die Bänder sind breit.** Der Median sagt wenig über eine einzelne Instanz: p = 3, n = 30, τ = 0,95: Mittel bestellen 155,0 bis 490,6 %, Quantilregel 1,1 bis 35,6 %.
@@ -99,8 +99,8 @@ Zeiten stehen nirgends als feste Sekundenzahl.
 ## Verifikation
 
 - **Kern:** Zellkosten und beste Menge gegen exakte Bruchrechnung und Aufzählung über ein Mengenraster (je 60 Zellen); Handbeispiel und Zelle mit Ausreißer von Hand; Kleinste Quadrate gegen Normalgleichungen und Hand-Regression.
-- **Orakel** (`tests/test_oracle_regret_statt_fehler.py`): erwartete Kosten mit und ohne Stutzung gegen Aufzählung über 200 000 gleich wahrscheinliche Nachfragen; wahres Quantil gegen Monte Carlo (400 000 Ziehungen, 1 %) und gegen Aufzählung der Kostenfunktion bei Stutzung; SplitMix64 gegen skalare Referenz und den veröffentlichten ersten Ausgabewert; Eigenschaften (Mehrkosten ≥ 0, Orakelregel billigste Menge je Testpunkt, Skalierung der Kosten, Verschiebung der Nachfrage, Verschiebung der Prognose).
-- **Randfälle** (`tests/test_edge_cases.py`): n = 1 und n = 2, Gleichstand und Toleranz, τ nahe 0 und 1, σ gegen 0, Stutzung bei 0 aktiv, Merkmal ohne Wirkung, τ = 0,5.
+- **Orakel** (`tests/test_oracle_regret_statt_fehler.py`): erwartete Kosten mit und ohne Zensierung gegen Aufzählung über 200 000 gleich wahrscheinliche Nachfragen; wahres Quantil gegen Monte Carlo (400 000 Ziehungen, 1 %) und gegen Aufzählung der Kostenfunktion bei Zensierung; SplitMix64 gegen skalare Referenz und den veröffentlichten ersten Ausgabewert; Eigenschaften (Mehrkosten ≥ 0, Orakelregel billigste Menge je Testpunkt, Skalierung der Kosten, Verschiebung der Nachfrage, Verschiebung der Prognose).
+- **Randfälle** (`tests/test_edge_cases.py`): n = 1 und n = 2, Gleichstand und Toleranz, τ nahe 0 und 1, σ gegen 0, Zensierung bei 0 aktiv, Merkmal ohne Wirkung, τ = 0,5.
 - **Verdikte** als reine Funktionen (`tests/test_verdicts.py`): jede Schwelle (10 % Mehrkosten, 5 Punkte Unterschied) und jede Zahl im Text; je Preset die erwartete Verdikt-Zeile (`tests/test_presets.py`).
 - **Claims:** `tests/test_claims.py` (Tabelle oben).
 - **Oberfläche:** AppTest-Rauchtest (jeder Button, jeder Zahlenregler am Minimum und Maximum), Layout (Schnellstart oben in der Seitenleiste, fester Kopf, aktives Preset hervorgehoben, jede Änderung eines Reglers hebt die Markierung auf), Footer, Laufzeit-Importe.
@@ -133,7 +133,12 @@ Zeiten stehen nirgends als feste Sekundenzahl.
 - **Entscheidungen mit Löser** (Weg im Netz): hier keine Nebenbedingungen.
 - **Merkmalsabhängige Streuung, nichtlineare Wahrheit, Fehlspezifikation:** die Vormessung hat sie gemessen (`out_eo_v2_news.txt`), die Demo bildet sie nicht ab.
 - **PDF-Export und Echtdaten:** nicht enthalten.
-- **Literaturaussagen:** die Demo stützt keine Aussage auf eine Quelle.
+
+## Literatur
+
+- Ban, G.-Y., und Rudin, C. (2019): The Big Data Newsvendor: Practical Insights from Machine Learning, *Operations Research* 67(1). Daraus: Ist die Nachfrageverteilung bekannt, ist das b/(b + h)-Quantil die beste Menge (Abschnitt 2.1, Gleichung 3). Gelesen wurde die [akzeptierte Fassung im Archiv der London Business School](https://lbsresearch.london.edu/id/eprint/966/).
+
+Alle Zahlen dieser Demo sind eigene Rechnungen und Messungen.
 
 ## Lokal ausführen
 

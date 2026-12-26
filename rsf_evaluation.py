@@ -156,7 +156,7 @@ def verdict_shift(a: ShiftAnalysis):
                         "Bei symmetrischen Kosten und symmetrischer Streuung fallen beste Prognose und beste Menge zusammen.")
     return "warning", (f"Der Quadratfehler ist bei s = 0 am kleinsten, die Kosten bei s = z = {de(a.z, 2)}. Die Prognose mit dem kleinsten Quadratfehler kostet "
                        f"**{de(a.excess_zero)} % mehr** als die beste Menge; die beste Menge hat einen um {de(a.mse_increase_at_opt)} % größeren Quadratfehler "
-                       "(Normalverteilung ohne Stutzung, s in Einheiten der Reststreuung).")
+                       "(Normalverteilung ohne Zensierung, s in Einheiten der Reststreuung).")
 
 
 # --- Experiment 4: Lernkurve ------------------------------------------------------------------------------------------------------------------------
@@ -185,7 +185,7 @@ def verdict_learning(rows: list, tau: float, p: int):
             f"Von n = {first['n']} auf n = {last['n']} {_verb(d_q)} die Mehrkosten der Quantilregel um {de(abs(d_q))} Punkte, "
             f"die des Mittels {_verb(d_m)} um {de(abs(d_m))} Punkte.")
     floor = A.mean_order_excess_closed_form(tau)
-    text += (f" Selbst das exakte Mittel (unendlich viele Daten, Normalverteilung ohne Stutzung) kostet {de(floor)} % mehr: "
+    text += (f" Selbst das exakte Mittel (unendlich viele Daten, Normalverteilung ohne Zensierung) kostet {de(floor)} % mehr: "
              f"exp(z²/2) − 1 mit z = {de(A.z_tau(tau), 2)}.")
     if last["mittel"][0] >= C.EXCESS_WARN:
         return "warning", text

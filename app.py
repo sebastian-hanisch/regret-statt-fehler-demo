@@ -93,7 +93,7 @@ with st.expander("So funktioniert Regret statt Fehler", expanded=True):
 2. **Zweistufig:** Ein Modell schätzt aus Merkmalen und Daten die Nachfrage (Kleinste Quadrate, Prognose ŷ). Danach entscheidet eine Regel: **Mittel bestellen** (q = ŷ)
    oder **Quantil** (q = ŷ plus z · Reststreuung, z das τ-Quantil der Normalverteilung).
 3. **Regret:** erwartete Kosten der gewählten Menge minus erwartete Kosten der besten Menge bei bekannter bedingter Verteilung. Die Demo nennt ihn in **Prozent Mehrkosten** gegen die beste Menge.
-4. **Warum Fehler und Regret auseinanderlaufen:** Das Mittel hat den kleinsten Quadratfehler, aber bei ungleichen Kosten nicht die kleinsten Kosten. Der Regret hängt an der **Entscheidungsregel**, nicht allein an der Prognose.
+4. **Warum Fehler und Regret auseinanderlaufen:** Das Mittel hat den kleinsten Quadratfehler, aber bei ungleichen Kosten im Allgemeinen nicht die kleinsten Kosten. Der Regret hängt an der **Entscheidungsregel**, nicht allein an der Prognose.
         """
     )
 
@@ -176,7 +176,7 @@ st.markdown("---")
 # --- Experiment 3 -------------------------------------------------------------------------------------------------------------------------------------
 
 st.subheader("🔬 Experiment 3: Prognosefehler gegen Regret")
-st.caption("Die Prognose wird um s Reststreuungen vom wahren Mittel weggeschoben (Normalverteilung ohne Stutzung). Der Quadratfehler hat sein Minimum bei s = 0, die Kosten bei s = z.")
+st.caption("Die Prognose wird um s Reststreuungen vom wahren Mittel weggeschoben (Normalverteilung ohne Zensierung). Der Quadratfehler hat sein Minimum bei s = 0, die Kosten bei s = z.")
 s = st.slider("Verschiebung s der Prognose (in Reststreuungen)", *bounds("s_slider"), key="s_slider", step=0.1, format="%.1f",
               help="s = 0 ist die Prognose mit dem kleinsten Quadratfehler (das Mittel); s = z ist die kostenbeste Menge.")
 shift_a = analyse_shift(tau, float(s))
@@ -208,7 +208,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Eine Welt:** Normalrauschen, Stutzung bei 0, lineares Modell, konstante Streuung | Die Zahlen gelten für diese Welt; Messung mit Echtdaten fehlt. In der Vormessung (Welt „Streuung linear“, p = 3, n = 1000, τ = 0,95) kostet KQ plus Normalquantil 33,7 % mehr (eine Streuungsform, eine Messung); die Regel setzt konstante Streuung voraus. | direktes Lernen der Menge auf den Kosten (Quantilregression) |
+| **Eine Welt:** Normalrauschen, Zensierung bei 0, lineares Modell, konstante Streuung | Die Zahlen gelten für diese Welt; Messung mit Echtdaten fehlt. In der Vormessung (Welt „Streuung linear“, p = 3, n = 1000, τ = 0,95) kostet KQ plus Normalquantil 33,7 % mehr (eine Streuungsform, eine Messung); die Regel setzt konstante Streuung voraus. | direktes Lernen der Menge auf den Kosten (Quantilregression) |
 | **Das Modell ist richtig spezifiziert** | Hier gibt es keine Fehlspezifikation; ob „KQ plus Quantil“ bei falscher Modellklasse mithält, zeigt diese Demo nicht. | Vergleich zweistufig gegen integriert bei falscher Modellklasse |
 | **Wenig Daten, viele Merkmale** | Auch die Quantilregel verliert: bei p = 10, n = 30, τ = 0,95 im Median mehr als 30 % Mehrkosten (Experiment 2). | regularisierte Quantilregression |
 | **Eine Menge je Merkmalszeile, ohne Kopplung** | Bei einem Löser mit Nebenbedingungen (Weg im Netz) ist die beste Entscheidung das Ergebnis eines Optimierungsproblems; die Quantilformel dieser Demo reicht dort nicht. | Entscheidungen mit Löser, etwa der kürzeste Weg im Netz |
@@ -267,11 +267,11 @@ $$\mathrm{Regret}(q) = \mathbb{E}\big[C(q(X), D)\big] - \mathbb{E}\big[C(q^*(X),
 
 $$q_{\text{Mittel}}(x) = \hat y(x), \qquad q_{\text{Quantil}}(x) = \hat y(x) + z_\tau\,\hat\sigma, \qquad \hat\sigma^2 = \frac{1}{n - p - 1}\sum_i (D_i - \hat y(x_i))^2$$
 
-**Erwartete Kosten** bei $Y \sim \mathcal N(\mu, \sigma^2)$ ohne Stutzung, $d = (q - \mu)/\sigma$:
+**Erwartete Kosten** bei $Y \sim \mathcal N(\mu, \sigma^2)$ ohne Zensierung, $d = (q - \mu)/\sigma$:
 
 $$\mathbb{E}\,C(q, Y) = \sigma\Big[(b + h)\,\varphi(d) + d\,\big((b + h)\,\Phi(d) - b\big)\Big]$$
 
-Mit Stutzung $D = \max(0, Y)$ und $q \ge 0$ kommt der Abzug $h\,\sigma\,[\varphi(d_0) + d_0\,\Phi(d_0)]$ mit $d_0 = -\mu/\sigma$ hinzu.
+Mit Zensierung $D = \max(0, Y)$ und $q \ge 0$ kommt der Abzug $h\,\sigma\,[\varphi(d_0) + d_0\,\Phi(d_0)]$ mit $d_0 = -\mu/\sigma$ hinzu.
 
 **Verschiebung $s$ (Experiment 3).** Die Prognose $q = \mu + s\sigma$ hat den Quadratfehler und die Kosten
 
@@ -281,9 +281,9 @@ Die Ableitung der Kosten nach $s$ ist $\sigma\,[(b + h)\Phi(s) - b]$, sie versch
 
 $$\frac{\mathbb{E}\,C(\mu)}{\mathbb{E}\,C(\mu + z_\tau\sigma)} = \frac{\varphi(0)}{\varphi(z_\tau)} = e^{z_\tau^2/2}, \qquad \text{Mehrkosten des Mittels} = 100\,\big(e^{z_\tau^2/2} - 1\big)\ \%$$
 
-(Normalverteilung ohne Stutzung, exaktes Mittel; unabhängig von $\mu$, $\sigma$ und, bei festem $\tau$, von $b$ und $h$.)
+(Normalverteilung ohne Zensierung, exaktes Mittel; unabhängig von $\mu$, $\sigma$ und, bei festem $\tau$, von $b$ und $h$.)
 
-**Literatur.** Das kritische Verhältnis ist das klassische Ergebnis des Newsvendor-Modells. Die Zahlen dieser Demo sind Rechnungen und Messungen der Demo selbst; keine Aussage stützt sich auf eine Quelle.
+**Literatur.** Ist die Nachfrageverteilung bekannt, ist das $b/(b+h)$-Quantil die beste Menge: Ban, G.-Y., und Rudin, C. (2019): The Big Data Newsvendor: Practical Insights from Machine Learning, *Operations Research* 67(1), Abschnitt 2.1, Gleichung 3 ([akzeptierte Fassung im Archiv der London Business School](https://lbsresearch.london.edu/id/eprint/966/)). Die Zahlen dieser Demo sind Rechnungen und Messungen der Demo selbst.
         """
     )
 
