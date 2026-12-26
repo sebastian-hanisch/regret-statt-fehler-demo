@@ -241,7 +241,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $\varphi$, $\Phi$ | Dichte und Verteilungsfunktion der Standardnormalverteilung |
 | $\hat y(x)$ | Prognose (Kleinste Quadrate) |
 | $\hat\sigma$ | gepoolte Reststreuung |
-| $\mu$, $\sigma$ | Mittel und Streuung der Nachfrage ($Y$ normalverteilt, ohne Stutzung) |
+| $\mu$, $\sigma$ | Mittel und Streuung der Nachfrage ($Y$ normalverteilt, ohne Zensierung) |
 | $d$ | Menge in Streuungen vom Mittel, $d = (q - \mu)/\sigma$ |
 | $s$ | Verschiebung der Prognose in Einheiten der Reststreuung |
 
